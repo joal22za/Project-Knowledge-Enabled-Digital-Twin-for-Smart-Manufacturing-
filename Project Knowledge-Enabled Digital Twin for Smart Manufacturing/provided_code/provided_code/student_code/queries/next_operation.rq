@@ -1,0 +1,7 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+SELECT ?job ?nextOperation
+WHERE {
+  ?job a :ProductionJob .
+  ?job :nextOperation ?nextOperation .
+}

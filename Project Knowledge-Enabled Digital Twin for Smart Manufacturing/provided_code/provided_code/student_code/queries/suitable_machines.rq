@@ -1,0 +1,13 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?job ?machine ?operation
+WHERE {
+    ?job a :ProductionJob ;
+         :hasJobState "Waiting"^^xsd:string ;
+         :nextOperation ?operation .
+
+    ?machine a :Machine ;
+             :hasState "Idle"^^xsd:string ;
+             :canPerformOperation ?operation .
+}

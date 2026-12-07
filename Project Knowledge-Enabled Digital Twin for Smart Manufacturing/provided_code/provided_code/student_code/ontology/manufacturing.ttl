@@ -1,0 +1,225 @@
+@prefix : <https://example.org/krr-manufacturing#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ManufacturingOntology a owl:Ontology ;
+    rdfs:label "Manufacturing digital-twin ontology" .
+
+# TODO Task 2
+# 1. Define the class hierarchy for machines, machine types, products,
+#    production jobs, operations, sensors, observations, and workstations.
+# 2. Choose object and data properties suitable for your ontology.
+# 3. Add domains, ranges, inverses, functionality, and useful restrictions.
+# 4. Model machine-type capability axioms so capability links are inferred.
+# 5. Add the static factory individuals M1-M6, WS1-WS3, Sensor1-Sensor6,
+#    and the four operation individuals.
+#
+# The example adapter uses canPerformOperation; you may adapt its vocabulary.
+# Do not assert capability links directly on M1-M6. Those triples must be
+# entailed from each machine's type and your OWL axioms.
+
+# Classes
+:Workstation a owl:Class .
+:Machine a owl:Class .
+:Product a owl:Class .
+:Operation a owl:Class .
+:ProductionJob a owl:Class .
+:Sensor a owl:Class .
+:Observation a owl:Class .
+
+
+# Machine types
+:DrillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Drilling
+    ] .
+:MultiPurposeMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Drilling
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Milling
+    ] .
+:MillingMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Milling
+    ] .
+:AssemblyMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Assembly
+    ] .
+:InspectionMachine a owl:Class ;
+    rdfs:subClassOf :Machine ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :canPerformOperation ;
+        owl:hasValue :Inspection
+    ] .
+
+# Object Properties
+:contains a owl:ObjectProperty ;
+    rdfs:domain :Workstation ;
+    rdfs:range :Machine .
+:monitors a owl:ObjectProperty ;
+    rdfs:domain :Sensor ;
+    rdfs:range :Machine .
+:canPerformOperation a owl:ObjectProperty ;
+    rdfs:domain :Machine ;
+    rdfs:range :Operation .
+:produces a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Product .
+:requiresOperation a owl:ObjectProperty ;
+    rdfs:domain :Product ;
+    rdfs:range :Operation .
+:isAssignedTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Machine .
+:observesMachine a owl:ObjectProperty ;
+    rdfs:domain :Observation ;
+    rdfs:range :Machine .
+:nextOperation a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+:completedOperation a owl:ObjectProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range :Operation .
+
+# Data Properties
+:hasState a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain :Machine ;
+    rdfs:range xsd:string .
+:hasJobState a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain :ProductionJob ;
+    rdfs:range xsd:string .
+:hasTick a owl:DatatypeProperty ;
+    rdfs:domain :Observation ;
+    rdfs:range xsd:integer .
+:hasValue a owl:DatatypeProperty ;
+    rdfs:domain :Observation ;
+    rdfs:range xsd:string .
+
+# Operation Individuals
+:Drilling a :Operation .
+:Milling a :Operation .
+:Assembly a :Operation .
+:Inspection a :Operation .
+
+# Machine Individuals
+:M1 a :DrillingMachine .
+:M2 a :MultiPurposeMachine .
+:M3 a :MillingMachine .
+:M4 a :AssemblyMachine .
+:M5 a :AssemblyMachine .
+:M6 a :InspectionMachine .
+
+# Workstation Individuals
+:WS1 a :Workstation ;
+    :contains :M1, :M2 .
+:WS2 a :Workstation ;
+    :contains :M3, :M4 .
+:WS3 a :Workstation ;
+    :contains :M5, :M6 .
+
+# Sensor Individuals
+:Sensor1 a :Sensor ;
+    :monitors :M1 .
+:Sensor2 a :Sensor ;
+    :monitors :M2 .
+:Sensor3 a :Sensor ;
+    :monitors :M3 .
+:Sensor4 a :Sensor ;
+    :monitors :M4 .
+:Sensor5 a :Sensor ;
+    :monitors :M5 .
+:Sensor6 a :Sensor ;
+    :monitors :M6 .
+
+# Product Types
+:ProductA a owl:Class ;
+    rdfs:subClassOf :Product ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Drilling
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Assembly
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Inspection
+    ] .
+
+:ProductB a owl:Class ;
+    rdfs:subClassOf :Product ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Milling
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Assembly
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Inspection
+    ] .
+
+:ProductC a owl:Class ;
+    rdfs:subClassOf :Product ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Drilling
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Milling
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty :requiresOperation ;
+        owl:hasValue :Inspection
+    ] .
+
+# Inverse Properties
+:monitoredBy a owl:ObjectProperty ;
+    owl:inverseOf :monitors ;
+    rdfs:domain :Machine ;
+    rdfs:range :Sensor .
+:hasAssignedJob a owl:ObjectProperty, owl:FunctionalProperty ;
+    owl:inverseOf :isAssignedTo ;
+    rdfs:domain :Machine ;
+    rdfs:range :ProductionJob .
+:producedBy a owl:ObjectProperty ;
+    owl:inverseOf :produces ;
+    rdfs:domain :Product ;
+    rdfs:range :ProductionJob .
+:belongsToWorkstation a owl:ObjectProperty ;
+    owl:inverseOf :contains ;
+    rdfs:domain :Machine ;
+    rdfs:range :Workstation .

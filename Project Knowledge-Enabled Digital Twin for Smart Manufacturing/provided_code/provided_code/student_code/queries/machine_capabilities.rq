@@ -1,0 +1,6 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+SELECT ?machine ?capability
+WHERE {
+    ?machine a :Machine ;
+             :canPerformOperation ?capability .
+}
