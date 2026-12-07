@@ -22,15 +22,26 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
     observations = simulator.observations()
 
     # TODO Task 7: implement the loop.
-    # 1. Read simulator.snapshot() and observations.
-    # 2. Update and reason over the RDF digital twin.
-    # 3. Run your SPARQL competency queries for evaluation/demonstration.
-    # 4. Translate the graph with twin.to_asp().
-    # 5. Call reasoner.decide(...).
-    # 6. Send result.actions to simulator.step(...).
-    # 7. Repeat after every environmental change until complete or max_ticks.
-    raise NotImplementedError("Implement Task 7 in student_code/src/system.py")
-
+    for _ in range(max_ticks):
+        if simulator.is_complete():
+            break
+        # 1. Read simulator.snapshot() and observations.
+        snapshot = simulator.snapshot()
+        # 2. Update and reason over the RDF digital twin.
+        twin.update(snapshot, observations)
+        # 3. Run your SPARQL competency queries for evaluation/demonstration.
+        for query_path in sorted((STUDENT_CODE / "queries").glob("*.rq")):
+            results = twin.query_file(query_path)
+            print(query_path.stem, results)
+        # 4. Translate the graph with twin.to_asp().
+        facts = twin.to_asp()
+        # 5. Call reasoner.decide(...).
+        result = reasoner.decide(facts, twin)
+        # 6. Send result.actions to simulator.step(...).
+        observations = simulator.step(result.actions)
+        # 7. Repeat after every environmental change until complete or max_ticks.
+    twin.update(simulator.snapshot(), observations)
+    return simulator.snapshot()
 
 def main() -> None:
     """Read command-line options and invoke the control loop you implement."""

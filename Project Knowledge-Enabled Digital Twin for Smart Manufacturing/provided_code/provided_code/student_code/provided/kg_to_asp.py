@@ -15,6 +15,7 @@ from typing import Any
 
 from rdflib import Graph, Namespace
 
+
 # Change this namespace if your ontology uses a different base IRI.
 EX = Namespace("https://example.org/krr-manufacturing#")
 
@@ -44,5 +45,34 @@ def graph_to_asp(graph: Graph) -> str:
     # TODO Task 5: export the current machine and job information needed by
     # your ASP rules. Choose mappings consistent with your ontology and rules.
     # Include enough knowledge to determine readiness and valid assignments.
+    # Export current machine states
+    for machine, state in graph.subject_objects(EX.hasState):
+        machine_name = asp_name(local_name(machine))
+        state_name = asp_name(str(state))
+        facts.add(f"machine_state({machine_name},{state_name}).")
 
+    # Export current production job states
+    for job, state in graph.subject_objects(EX.hasJobState):
+        job_name = asp_name(local_name(job))
+        state_name = asp_name(str(state))
+        facts.add(f"job_state({job_name},{state_name}).")
+        
+        
+    # Export next required operations
+    for job, operation in graph.subject_objects(EX.nextOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"next_operation({job_name},{operation_name}).")
+        
+    # Export completed operations
+    for job, operation in graph.subject_objects(EX.completedOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"completed_operation({job_name},{operation_name}).")
+        
+    # Export current machine assignments
+    for job, machine in graph.subject_objects(EX.isAssignedTo):
+        job_name = asp_name(local_name(job))
+        machine_name = asp_name(local_name(machine))
+        facts.add(f"assigned_to({job_name},{machine_name}).")
     return "\n".join(sorted(facts)) + "\n"
